@@ -1,7 +1,22 @@
 
-import React from 'react';
+import React, { useState } from 'react';
 
 export const HeroContent: React.FC = () => {
+  const [showInstallModal, setShowInstallModal] = useState(false);
+
+  const handleDownload = () => {
+    // Start file download
+    const url = '/ig-research-extension.zip';
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'ig-research-extension.zip';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+
+    // Show install instructions / fallback
+    setShowInstallModal(true);
+  };
   return (
     <div className="flex flex-col items-center lg:items-start text-center lg:text-left space-y-8 animate-in fade-in slide-in-from-left duration-700">
       {/* Icon Wrapper */}
@@ -31,7 +46,7 @@ export const HeroContent: React.FC = () => {
       </div>
 
       <div className="space-y-4 w-full sm:w-auto">
-        <button className="group relative w-full sm:w-auto px-8 py-4 bg-[#6366f1] text-white rounded-xl font-bold text-lg shadow-[0_10px_30px_-10px_rgba(99,102,241,0.4)] transition-all duration-300 hover:scale-[1.02] active:scale-[0.98] flex items-center justify-center gap-3">
+        <button onClick={handleDownload} className="group relative w-full sm:w-auto px-8 py-4 bg-[#6366f1] text-white rounded-xl font-bold text-lg shadow-[0_10px_30px_-10px_rgba(99,102,241,0.4)] transition-all duration-300 hover:scale-[1.02] active:scale-[0.98] flex items-center justify-center gap-3">
           <svg
             className="w-5 h-5 transition-transform group-hover:translate-y-0.5"
             fill="none"
@@ -43,6 +58,27 @@ export const HeroContent: React.FC = () => {
           </svg>
           Download Extension
         </button>
+
+        {/* Install instructions modal (simple) */}
+        {showInstallModal && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+            <div className="absolute inset-0 bg-black/40" onClick={() => setShowInstallModal(false)} />
+            <div className="relative max-w-lg w-full bg-white rounded-2xl p-6 shadow-lg z-10">
+              <h3 className="text-lg font-bold">Download started — install instructions</h3>
+              <p className="mt-3 text-sm text-slate-600">Chrome does not allow silent installation of extensions from downloaded .zip files. To install the extension you downloaded:</p>
+              <ol className="mt-3 text-sm text-slate-600 list-decimal list-inside space-y-2">
+                <li>Unzip the file you downloaded.</li>
+                <li>Open Chrome and go to chrome://extensions/.</li>
+                <li>Enable "Developer mode" (top-right).</li>
+                <li>Click "Load unpacked" and select the extracted folder.</li>
+              </ol>
+              <p className="mt-3 text-xs text-slate-400">For one-click installs, publish the extension to the Chrome Web Store.</p>
+              <div className="mt-4 flex justify-end">
+                <button onClick={() => setShowInstallModal(false)} className="px-4 py-2 bg-[#6366f1] text-white rounded-xl font-bold">Close</button>
+              </div>
+            </div>
+          </div>
+        )}
 
         <div className="flex flex-col items-center lg:items-start gap-1">
           <div className="flex items-center gap-2 text-[#22c55e] font-semibold text-sm">
