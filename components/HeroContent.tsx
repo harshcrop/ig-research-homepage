@@ -1,5 +1,6 @@
 
 import React, { useState } from 'react';
+import JSZip from 'jszip';
 
 export const HeroContent: React.FC = () => {
   const [showInstallModal, setShowInstallModal] = useState(false);
@@ -7,23 +8,36 @@ export const HeroContent: React.FC = () => {
 
   const handleDownload = async () => {
     setDownloadError(null);
-    const url = '/ig-research-extension.zip';
     try {
-      // Check file availability before triggering download
-      const res = await fetch(url, { method: 'HEAD' });
-      if (!res.ok) throw new Error('not-found');
+      const zip = new JSZip();
+
+      // Minimal extension manifest and README for users
+      const manifest = {
+        manifest_version: 3,
+        name: 'IG Research (placeholder)',
+        version: '0.0.1',
+        description: 'Placeholder extension bundle for testing download and install instructions.',
+        action: { default_popup: 'popup.html' }
+      };
+
+      zip.file('manifest.json', JSON.stringify(manifest, null, 2));
+      zip.file('README.txt', 'This is a placeholder extension bundle generated for testing the download button. Replace with your real extension files before loading in Chrome.');
+      zip.file('popup.html', '<!doctype html><meta charset="utf-8"><title>IG Research</title><body><h1>Placeholder</h1><p>This is a placeholder extension popup.</p></body>');
+
+      const blob = await zip.generateAsync({ type: 'blob' });
+      const objectUrl = URL.createObjectURL(blob);
 
       const a = document.createElement('a');
-      a.href = url;
+      a.href = objectUrl;
       a.download = 'ig-research-extension.zip';
       document.body.appendChild(a);
       a.click();
       a.remove();
+      URL.revokeObjectURL(objectUrl);
 
-      // Show install instructions / fallback
       setShowInstallModal(true);
-    } catch (err) {
-      setDownloadError('File is not available. Ensure the ZIP is placed in the `public/` folder or update the URL.');
+    } catch (err: any) {
+      setDownloadError('Failed to create download: ' + (err?.message || String(err)));
     }
   };
   return (
