@@ -3,19 +3,28 @@ import React, { useState } from 'react';
 
 export const HeroContent: React.FC = () => {
   const [showInstallModal, setShowInstallModal] = useState(false);
+  const [downloadError, setDownloadError] = useState<string | null>(null);
 
-  const handleDownload = () => {
-    // Start file download
+  const handleDownload = async () => {
+    setDownloadError(null);
     const url = '/ig-research-extension.zip';
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'ig-research-extension.zip';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
+    try {
+      // Check file availability before triggering download
+      const res = await fetch(url, { method: 'HEAD' });
+      if (!res.ok) throw new Error('not-found');
 
-    // Show install instructions / fallback
-    setShowInstallModal(true);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'ig-research-extension.zip';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+
+      // Show install instructions / fallback
+      setShowInstallModal(true);
+    } catch (err) {
+      setDownloadError('File is not available. Ensure the ZIP is placed in the `public/` folder or update the URL.');
+    }
   };
   return (
     <div className="flex flex-col items-center lg:items-start text-center lg:text-left space-y-8 animate-in fade-in slide-in-from-left duration-700">
@@ -58,6 +67,10 @@ export const HeroContent: React.FC = () => {
           </svg>
           Download Extension
         </button>
+
+        {downloadError && (
+          <p className="text-sm text-red-600 mt-2">{downloadError}</p>
+        )}
 
         {/* Install instructions modal (simple) */}
         {showInstallModal && (
